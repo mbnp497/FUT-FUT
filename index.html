@@ -1,0 +1,160 @@
+html_code_futebol = """
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jogo de Futebol</title>
+  <style>
+    body {
+      margin: 0;
+      background: #4CAF50;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: #2e7d32;
+      border: 5px solid white;
+    }
+
+    #placar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="placar">Você 0 x 0 Robo</div>
+  <canvas id="campo" width="800" height="500"></canvas>
+  <script>
+    const canvas = document.getElementById("campo");
+    const ctx = canvas.getContext("2d");
+
+    const jogador = { x: 100, y: 250, cor: "blue" };
+    const robo = { x: 700, y: 250, cor: "red" };
+    const bola = { x: 400, y: 250, raio: 10, dx: 4, dy: 2 };
+
+    let placarJogador = 0;
+    let placarRobo = 0;
+
+    function desenharCampo() {
+      ctx.fillStyle = "#2e7d32";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "white";
+      ctx.fillRect(canvas.width / 2 - 2, 0, 4, canvas.height);
+    }
+
+    function desenharJogador(player) {
+      ctx.fillStyle = player.cor;
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(player.x, player.y - 80 + i * 40, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function desenharBola() {
+      ctx.beginPath();
+      ctx.arc(bola.x, bola.y, bola.raio, 0, Math.PI * 2);
+      ctx.fillStyle = "white";
+      ctx.fill();
+    }
+
+    function atualizarBola() {
+      bola.x += bola.dx;
+      bola.y += bola.dy;
+
+      // rebater nas paredes
+      if (bola.y <= bola.raio || bola.y >= canvas.height - bola.raio) {
+        bola.dy *= -1;
+      }
+
+      // marcar gol
+      if (bola.x <= 0) {
+        placarRobo++;
+        resetarBola();
+      }
+      if (bola.x >= canvas.width) {
+        placarJogador++;
+        resetarBola();
+      }
+
+      // colisão com jogador
+      if (bola.x - bola.raio < jogador.x + 10 &&
+          bola.y > jogador.y - 100 &&
+          bola.y < jogador.y + 100) {
+        bola.dx *= -1;
+      }
+
+      // colisão com robo
+      if (bola.x + bola.raio > robo.x - 10 &&
+          bola.y > robo.y - 100 &&
+          bola.y < robo.y + 100) {
+        bola.dx *= -1;
+      }
+    }
+
+    function resetarBola() {
+      bola.x = canvas.width / 2;
+      bola.y = canvas.height / 2;
+      bola.dx *= -1;
+      bola.dy = Math.random() > 0.5 ? 2 : -2;
+      atualizarPlacar();
+    }
+
+    function atualizarPlacar() {
+      document.getElementById("placar").textContent = 
+        `Você ${placarJogador} x ${placarRobo} Robo`;
+    }
+
+    function moverJogador(tecla) {
+      if (tecla.key === "ArrowUp" && jogador.y > 60) jogador.y -= 20;
+      if (tecla.key === "ArrowDown" && jogador.y < canvas.height - 60) jogador.y += 20;
+    }
+
+    function moverRobo() {
+      if (robo.y < bola.y && robo.y < canvas.height - 60) robo.y += 2;
+      if (robo.y > bola.y && robo.y > 60) robo.y -= 2;
+    }
+
+    function desenhar() {
+      desenharCampo();
+      desenharJogador(jogador);
+      desenharJogador(robo);
+      desenharBola();
+    }
+
+    function atualizar() {
+      moverRobo();
+      atualizarBola();
+    }
+
+    function loop() {
+      atualizar();
+      desenhar();
+      requestAnimationFrame(loop);
+    }
+
+    document.addEventListener("keydown", moverJogador);
+    loop();
+  </script>
+</body>
+</html>
+"""
+
+# Salvar como HTML
+html_path_futebol = "/mnt/data/jogo_futebol_simples.html"
+with open(html_path_futebol, "w", encoding="utf-8") as f:
+    f.write(html_code_futebol)
+
+html_path_futebol
